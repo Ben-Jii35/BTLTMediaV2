@@ -81,25 +81,17 @@
 
   /* -----------------------------------------------------------
      3. Formulaire de contact
-     - Le declencheur porte aria-expanded / aria-controls
-     - Un lien vers #cta ouvre aussi le formulaire
-     - Focus sur le premier champ a l'ouverture, retour au
-       declencheur a la fermeture (Echap ou bouton Annuler)
-     Sans JS, le formulaire reste affiche et le declencheur est
-     masque (voir assets/css/sections/cta.css).
+     Le formulaire est toujours affiche, avec ou sans JS.
+     Le script gere le captcha et l'envoi via Web3Forms.
      ----------------------------------------------------------- */
   function initContact() {
     var wrapper = document.querySelector('[data-contact-panel]');
     var form = document.querySelector('[data-contact-form]');
-    var triggers = Array.prototype.slice.call(document.querySelectorAll('[data-contact-open]'));
 
-    if (!wrapper || !form || !triggers.length) return;
+    if (!wrapper || !form) return;
 
-    var intro = document.querySelector('[data-contact-intro]');
     var status = form.querySelector('[data-contact-status]');
-    var cancel = form.querySelector('[data-contact-cancel]');
     var submitButton = form.querySelector('button[type="submit"]');
-    var lastTrigger = null;
 
     var localPreview = window.location.protocol === 'file:' ||
       /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname);
@@ -116,50 +108,9 @@
       document.head.appendChild(captchaScript);
     }
 
-    function setOpen(open) {
-      wrapper.hidden = !open;
-      if (intro) intro.hidden = open;
-      triggers.forEach(function (trigger) {
-        trigger.setAttribute('aria-expanded', String(open));
-      });
-    }
-
-    // Etat initial : referme le formulaire une fois le JS actif.
-    setOpen(false);
-
-    triggers.forEach(function (trigger) {
-      trigger.addEventListener('click', function () {
-        lastTrigger = trigger;
-        setOpen(true);
-
-        var first = form.querySelector('input:not([type="hidden"]):not([type="checkbox"]), select, textarea');
-        if (first) first.focus();
-      });
-    });
-
-    // Les boutons « Nous contacter » du haut de page renvoient vers #cta.
-    // Y arriver et devoir cliquer une seconde fois n'aurait aucun sens :
-    // l'ancre ouvre donc directement le formulaire. Le focus n'est pas
-    // deplace, le defilement natif fait le reste.
-    document.addEventListener('click', function (event) {
-      var lien = event.target.closest('a[href="#cta"]');
-      if (!lien) return;
-
-      lastTrigger = triggers[0];
-      setOpen(true);
-    });
-
-    function close() {
-      setOpen(false);
-      if (status) status.textContent = '';
-      if (lastTrigger) lastTrigger.focus();
-    }
-
-    if (cancel) cancel.addEventListener('click', close);
-
-    form.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') close();
-    });
+    // Le formulaire est affiché d'emblée : un clic de plus avant de
+    // pouvoir écrire faisait perdre des demandes.
+    wrapper.hidden = false;
 
     form.addEventListener('submit', function (event) {
       event.preventDefault();

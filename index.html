@@ -102,7 +102,7 @@
       </nav>
 
       <div class="header__actions">
-        <a class="btn btn--primary" href="#cta">Nous contacter</a>
+        <a class="btn btn--primary" href="#cta">Demander un devis</a>
       </div>
 
       <button
@@ -128,7 +128,8 @@
           </ul>
         </nav>
         <div class="mobile-menu__actions">
-          <a class="btn btn--primary btn--block" href="#cta">Nous contacter</a>
+          <a class="btn btn--primary btn--block" href="#cta">Demander un devis</a>
+          <a class="btn btn--outline btn--block" href="tel:+33680487238">Appeler le 06&nbsp;80&nbsp;48&nbsp;72&nbsp;38</a>
         </div>
       </div>
     </div>
@@ -157,10 +158,15 @@
 
           <div class="btn-group hero__actions">
             <a class="btn btn--primary btn--lg" href="#cta">
-              Nous contacter
+              Demander un devis
             </a>
             <a class="btn btn--outline btn--lg" href="https://www.instagram.com/btlt.media/" target="_blank" rel="noopener">Voir nos réalisations<span class="visually-hidden"> (nouvelle fenêtre)</span></a>
           </div>
+
+          <p class="hero__reassurance">
+            Devis sans engagement · ou appelez-nous au
+            <a href="tel:+33680487238">06&nbsp;80&nbsp;48&nbsp;72&nbsp;38</a>
+          </p>
         </div>
 
         <!-- Composition décorative : la photographie d'origine est conservée. -->
@@ -265,12 +271,13 @@
               </p>
             </div>
 
-            <div class="video-frame approach-video" data-reveal>
-              <div class="video-frame__body">
-                <span class="video-frame__label">Vidéo de présentation</span>
-                <span class="video-frame__hint">À venir</span>
-              </div>
-            </div>
+            <!-- Emplacement de la future vidéo de présentation : remettre ici
+                 un bloc .video-frame.approach-video quand elle sera prête. -->
+            <ul class="approach-stats" data-reveal aria-label="Résultats observés chez nos clients">
+              <li><strong>300&nbsp;k à 1&nbsp;M</strong><span>vues par mois en moyenne sur les comptes clients</span></li>
+              <li><strong>Des milliers</strong><span>de clics vers le site web chaque mois</span></li>
+              <li><strong>½ journée</strong><span>de tournage sur place, sans bloquer votre activité</span></li>
+            </ul>
           </div>
 
           <ul class="approach-principles" data-reveal>
@@ -349,6 +356,11 @@
             </article>
           </li>
         </ol>
+
+        <p class="services__cta" data-reveal>
+          <a class="btn btn--primary btn--lg" href="#cta">Demander un devis</a>
+          <span>Réponse par téléphone ou par e-mail, devis sans engagement.</span>
+        </p>
 
       </div>
     </section>
@@ -480,25 +492,16 @@
             <h2 class="cta__title" id="cta-titre">Parlons de votre <span>projet.</span></h2>
             <p class="cta__text">
               Décrivez votre activité et ce que vous attendez de vos réseaux.
-              Nous vous recontactons pour en parler, puis vous envoyons un devis.
+              Nous vous recontactons pour en parler, puis vous envoyons un devis
+              sans engagement.
+            </p>
+            <p class="cta__phone">
+              Vous préférez en parler de vive voix&nbsp;?
+              <a href="tel:+33680487238">06&nbsp;80&nbsp;48&nbsp;72&nbsp;38</a>
             </p>
             <p class="cta__signature">BTLTMedia<span>Agence de communication et de marketing</span></p>
           </div>
 
-          <div class="cta__intro" data-contact-intro>
-            <p class="cta__intro-text">Une idée précise ou un besoin à clarifier&nbsp;? Quelques lignes suffisent.</p>
-            <div class="btn-group cta__actions">
-              <button
-                class="btn btn--primary btn--lg"
-                type="button"
-                data-contact-open
-                aria-expanded="false"
-                aria-controls="formulaire-contact"
-              >
-                Nous contacter
-              </button>
-            </div>
-          </div>
 
           <div class="cta__form-wrapper" id="formulaire-contact" data-contact-panel>
             <form class="form" data-contact-form aria-label="Votre demande" action="https://api.web3forms.com/submit" method="POST">
@@ -508,7 +511,7 @@
               <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display: none;">
               <fieldset class="form__group">
                 <legend class="form__legend">Vos coordonnées</legend>
-                <p class="form__group-note">Tous les champs sont obligatoires.</p>
+                <p class="form__group-note">Tous les champs sont obligatoires, sauf Instagram.</p>
               <div class="form__row form__row--2">
                 <div class="field">
                   <label class="field__label" for="contact-nom">Nom ou nom de société</label>
@@ -539,6 +542,7 @@
                 <div class="field">
                   <label class="field__label" for="contact-instagram">
                     Lien Instagram ou pseudo
+                    <span class="field__optional">Facultatif</span>
                   </label>
                   <input
                     class="field__control"
@@ -550,10 +554,9 @@
                     autocorrect="off"
                     spellcheck="false"
                     placeholder="@votrecompte"
-                    required
                   >
                   <p class="field__hint" id="contact-instagram-aide">
-                    Indiquez le compte à mettre en avant.
+                    Si vous en avez un, indiquez le compte à mettre en avant.
                   </p>
                 </div>
               </div>
@@ -601,7 +604,6 @@
 
               <div class="form__actions">
                 <button class="btn btn--primary btn--lg" type="submit">Envoyer ma demande</button>
-                <button class="btn btn--quiet" type="button" data-contact-cancel>Annuler</button>
               </div>
 
               <p class="form__status" data-contact-status role="status"></p>
@@ -632,7 +634,8 @@
         <p class="footer__tagline">
           Agence de communication et de marketing. <br>
           Rennes et ses alentours, dans un rayon d’environ 200 km.<br>
-          <a class="footer__link" href="mailto:contact@btlt-media.fr">contact@btlt-media.fr</a>
+          <a class="footer__link" href="mailto:contact@btlt-media.fr">contact@btlt-media.fr</a><br>
+          <a class="footer__link" href="tel:+33680487238">06&nbsp;80&nbsp;48&nbsp;72&nbsp;38</a>
         </p>
 
         <!-- Un seul compte réel pour l'instant. Pour en ajouter un,
