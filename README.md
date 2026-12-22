@@ -1,17 +1,29 @@
-# BTLTMedia — V2
+# BTLTMedia
 
-Refonte graphique autonome du site d'origine, en HTML, CSS et JavaScript, sans installation ni compilation.
+Site vitrine de BTLTMedia, en HTML, CSS et JavaScript, sans installation ni compilation. Ouvrir `index.html` dans un navigateur suffit pour le prévisualiser.
 
-Ouvrir `index.html` dans un navigateur permet de prévisualiser la page d’accueil. Les mentions légales et la politique de confidentialité sont également incluses. Le contrôle hCaptcha ne fonctionne pas depuis un fichier ouvert en `file://` ni depuis `localhost` ; dans ces aperçus, le formulaire affiche une explication et l'envoi est désactivé. Son test réel doit être fait depuis le site publié sous son nom de domaine.
+## Fichiers
 
-La palette, les liens, les images et les interactions de la version d’origine sont conservés. Les textes présentent désormais BTLTMedia comme une agence, sans promesse de réponse sous 24 heures. La section « Notre approche » présente les leviers contenu et publicité avec une hiérarchie commune aux autres sections, des soulignements dessinés et un emplacement vidéo au format 16:9. Le dossier parent reste inchangé.
+- `index.html` : la page d'accueil et tous ses textes.
+- `assets/css/site.css` : tous les styles. La couleur du logo est la variable `--y`, en haut du fichier : la changer suffit, l'objectif 3D compris.
+- `assets/js/site.js` : lien actif de la barre de navigation, menu mobile et diaphragme dessiné affiché quand la 3D n'est pas disponible.
+- `assets/js/objectif.js` : l'objectif 3D de l'accueil, qui se démonte puis s'ouvre sur la suite de la page.
+- `assets/js/bagues.js` : l'objectif vu de côté, dont les bagues tournent pour présenter le contenu, la publicité et les quatre étapes.
+- `assets/js/vendor/three-r128.min.js` : bibliothèque 3D three.js (licence MIT).
+- `assets/fonts/` : police Archivo (licence SIL OFL).
 
-Le design V2 est défini dans `assets/css/v2.css`, chargé après les styles d'origine. Il comprend une accroche asymétrique, une composition de pellicule utilisant la photographie existante, une grille de quatre services présentés comme les étapes d'accompagnement et un encart contact en deux parties : introduction bleue et formulaire blanc. Les mises en page s'adaptent aux écrans mobiles et respectent la préférence de réduction des animations.
+Le site ne charge aucun fichier depuis un service tiers. Sans WebGL, ou si le visiteur a demandé moins d'animations, la page s'affiche en version simple, sans 3D.
 
-Couleurs principales : orange `#F2AC3C`, bleu `#0F3D5E`. Les tokens de couleurs d'origine restent dans `assets/css/base/tokens.css`.
+## Contact
 
-Le formulaire de contact envoie désormais les demandes via Web3Forms avec un retour de succès ou d'erreur sur la page. La protection hCaptcha est activée dans Web3Forms et affichée dans le formulaire ; elle nécessite JavaScript. Si seul le script local ne fonctionne pas, l'envoi HTML utilise la redirection de confirmation de Web3Forms. Les six logos et trois témoignages de démonstration sont conservés temporairement comme demandé. Le SIREN / RNE, les attributions des visuels et la durée des journaux OVHcloud restent à renseigner. La rubrique de médiation dépend de la présence ou non de clients particuliers.
+Il n'y a pas de formulaire : les visiteurs écrivent à `contact@btlt-media.fr` ou sur Instagram. La boîte `contact@btlt-media.fr` doit exister et être relevée.
 
-Le référencement cible Vitré, Rennes, Saint-Malo et l'Ille-et-Vilaine avec un titre et une description dédiés, des liens canoniques, des données structurées `ProfessionalService`, une image de partage, `robots.txt` et `sitemap.xml`. Le domaine canonique est `https://btlt-media.fr/`. Après publication, vérifier que ce domaine répond bien, que `/robots.txt` et `/sitemap.xml` sont accessibles, puis envoyer le sitemap dans Google Search Console. Le sitemap et les balises ne garantissent pas une position dans les résultats.
+## À compléter avant la mise en ligne définitive
 
-La politique de confidentialité décrit maintenant les champs obligatoires, Web3Forms, les transferts possibles et la durée de conservation d'un an maximum confirmée pour les soumissions Web3Forms. La boîte `contact@btlt-media.fr` doit être créée chez OVHcloud ; son éventuelle connexion à Gmail reste à confirmer. La suppression des demandes un an après le dernier échange doit être appliquée dans la messagerie réellement utilisée. Les modalités de conservation des documents contractuels et comptables doivent être précisées lors de la relation client. Vérifier l’hébergeur effectif et les éventuels cookies au déploiement. Tester un envoi réel depuis le site publié et vérifier sa réception dans la boîte de destination.
+- `mentions-legales.html` : SIREN / RNE, crédits des visuels, médiateur si des particuliers sont clients.
+- `politique-de-confidentialite.html` : durée de conservation des journaux de connexion chez l'hébergeur.
+- `conditions-generales-de-vente.html` : modèle à compléter et à faire relire. Aucune page n'y renvoie pour l'instant.
+
+## Référencement
+
+Le domaine canonique est `https://btlt-media.fr/`. Après publication sur ce domaine, vérifier que `/robots.txt` et `/sitemap.xml` répondent, puis envoyer le sitemap dans Google Search Console.
