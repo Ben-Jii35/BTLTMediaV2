@@ -21,14 +21,18 @@ Le site ne charge aucun fichier depuis un service tiers. Sans WebGL, ou si le vi
 La vidéo n'est téléchargée qu'au clic, elle ne ralentit donc pas l'arrivée sur la page. Pour la changer (par exemple avec une autre voix), remplacer ces fichiers en gardant leurs noms :
 
 - `assets/video/presentation.mp4` : la vidéo, compressée pour le web.
+- `assets/video/presentation-telephone.mp4` : la version verticale, lue sur les téléphones tenus droits.
 - `assets/video/presentation.vtt` : les sous-titres.
-- `assets/img/video-affiche.webp` : l'image affichée avant la lecture.
+- `assets/img/video-affiche.webp` et `video-affiche-telephone.webp` : les images affichées avant la lecture.
 
 Compression utilisée, à partir du fichier d'origine :
 
 ```
 ffmpeg -i original.mp4 -c:v libx264 -crf 27 -preset slow -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart presentation.mp4
+ffmpeg -i original-vertical.mp4 -vf scale=810:-2 -c:v libx264 -crf 26 -preset slow -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart presentation-telephone.mp4
 ```
+
+Les sous-titres servent aux deux versions, qui doivent donc garder les mêmes repères de temps.
 
 Dans `index.html`, augmenter aussi le numéro `?v=2` après les noms des fichiers, pour que les visiteurs ne gardent pas l'ancienne vidéo en mémoire. Si la durée change, corriger aussi « 1 min 55 » dans `index.html`.
 

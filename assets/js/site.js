@@ -69,7 +69,7 @@ const cadre = () => {
     matchMedia('(min-width:941px)').addEventListener('change', () => set(false));
   }
 
-  /* vidéo : l'affiche laisse place au lecteur au clic, et la lecture s'arrête quand on quitte la section */
+  /* vidéo : version verticale sur téléphone ; l'affiche laisse place au lecteur au clic, et la lecture s'arrête quand on quitte la section */
   {
     const v = $('film'),
       b = $('lire'),
@@ -77,8 +77,33 @@ const cadre = () => {
         b.hidden = o;
         $('video').classList.toggle('lecture', o);
       };
+    const tel = matchMedia('(max-width: 600px) and (orientation: portrait)'),
+      large = v.querySelector('source').getAttribute('src'),
+      format = () => $('video').classList.toggle('vertical', tel.matches),
+      charger = () => {
+        const src = tel.matches ? v.dataset.telephone : large;
+        if (v.getAttribute('src') !== src) v.src = src;
+      };
     lecture(false);
+    format();
+    /* téléphone tourné pendant la lecture : on reprend au même moment dans l'autre format */
+    tel.addEventListener('change', () => {
+      if (document.fullscreenElement || v.webkitDisplayingFullscreen) return;
+      format();
+      if (!b.hidden) return;
+      const t = v.currentTime,
+        joue = !v.paused;
+      charger();
+      v.onloadedmetadata = () => {
+        v.onloadedmetadata = null;
+        v.currentTime = t;
+        if (joue) v.play();
+      };
+      v.load();
+      if (joue) v.scrollIntoView({ block: 'end', behavior: 'instant' });
+    });
     b.onclick = () => {
+      charger();
       lecture(true);
       v.play();
       v.focus({ preventScroll: true });

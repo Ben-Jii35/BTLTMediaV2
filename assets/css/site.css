@@ -481,6 +481,9 @@ header .btn {
   height: 100%;
   object-fit: cover;
 }
+.ecran video {
+  object-fit: contain;
+}
 #lire {
   position: absolute;
   inset: 0;
@@ -834,6 +837,32 @@ footer p,
     padding: 8px 20px;
     font-size: 17px;
   }
+}
+/* téléphone tenu droit : vidéo verticale, titre posé sur l'affiche */
+#video.vertical {
+  padding: 0 0 clamp(48px, 9vh, 110px);
+}
+.vertical .film {
+  width: min(100vw, (100vh - 64px) * 9 / 16);
+  width: min(100vw, (100svh - 64px) * 9 / 16);
+}
+.vertical .ecran {
+  aspect-ratio: 9 / 16;
+  margin: 0;
+}
+.vertical .mot {
+  position: absolute;
+  top: 12%;
+  left: 7%;
+  width: 86%;
+  margin: 0;
+}
+.vertical.lecture .mot {
+  visibility: hidden;
+}
+.vertical #lire span {
+  left: 7%;
+  bottom: 8%;
 }
 @media (max-aspect-ratio: 21/20) {
   .live .act {
