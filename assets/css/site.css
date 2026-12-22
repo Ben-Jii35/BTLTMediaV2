@@ -8,7 +8,7 @@
 }
 @font-face {
   font-family: Archivo;
-  src: url(../fonts/archivo-latin-italique.woff2) format('woff2');
+  src: url(../fonts/archivo-media-italique.woff2) format('woff2');
   font-weight: 100 900;
   font-stretch: 62% 125%;
   font-style: italic;
@@ -296,19 +296,28 @@ header .btn {
   overflow: hidden;
   background: var(--y);
 }
-#stage canvas,
-#fb {
+#stage canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
 }
-#fb svg {
+/* image fixe de l'objectif, remplacée par la 3D dès qu'elle est prête */
+#affiche {
   position: absolute;
-  width: min(70vw, 56vh);
-  right: 6vw;
-  top: 24%;
+  transform: translate(-50%, -50%);
+  max-width: none;
+  height: auto;
+}
+#stage canvas,
+.live .plateau canvas {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+#stage canvas.pret,
+.live .plateau canvas.pret {
+  opacity: 1;
 }
 #word {
   position: absolute;
@@ -532,15 +541,8 @@ header .btn {
   .flat #stage {
     min-height: 650px;
   }
-  #fb svg {
-    width: 150px;
-    top: 165px;
-  }
 }
 @media (max-width: 360px) {
-  #fb {
-    display: none;
-  }
   .faq h2,
   #contact h2 {
     font-size: 31px;
@@ -625,7 +627,8 @@ details p {
   align-items: center;
   transition:
     background 0.2s,
-    color 0.2s;
+    color 0.2s,
+    padding 0.25s;
   border-top: 3px solid var(--k);
   padding: clamp(18px, 2.4vw, 34px) 0;
 }
@@ -657,9 +660,7 @@ details p {
   .voies li:hover {
     background: var(--k);
     color: #fff;
-    box-shadow:
-      -24px 0 var(--k),
-      24px 0 var(--k);
+    padding-inline: 24px;
   }
 }
 

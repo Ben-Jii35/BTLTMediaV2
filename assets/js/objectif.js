@@ -1,8 +1,9 @@
-/* ---------- objectif photo en 3D ---------- */
-if (self.THREE)
+/* ---------- objectif photo en 3D ----------
+   L'image #affiche montre l'objectif dès l'arrivée ; la 3D se prépare sans bloquer la page, puis prend sa place. */
+if (self.THREE && !matchMedia('(prefers-reduced-motion:reduce)').matches)
   try {
+    THREE.ColorManagement.enabled = false;
     const $ = (i) => document.getElementById(i),
-      calm = matchMedia('(prefers-reduced-motion:reduce)').matches,
       T = THREE,
       PI = Math.PI,
       rad = PI / 180;
@@ -15,7 +16,7 @@ if (self.THREE)
       YC = new T.Color(getComputedStyle(document.documentElement).getPropertyValue('--y').trim()),
       Y = new T.Color(getComputedStyle(document.documentElement).getPropertyValue('--y').trim()).convertSRGBToLinear();
     const R = new T.WebGLRenderer({ antialias: true, alpha: true });
-    R.outputEncoding = T.sRGBEncoding;
+    R.debug.checkShaderErrors = false;
     R.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1.75 : 2));
     const S = new T.Scene(),
       C = new T.PerspectiveCamera(30, 1, 0.03, 80),
@@ -48,7 +49,7 @@ if (self.THREE)
       const P = new T.PMREMGenerator(R);
       S.environment = P.fromScene(E, 0.015).texture;
     }
-    const key = new T.DirectionalLight(0xffffff, 0.55);
+    const key = new T.DirectionalLight(0xffffff, 0.55 * PI);
     key.position.set(-4, 6, 7);
     S.add(key);
     const GL = [],
@@ -79,20 +80,18 @@ if (self.THREE)
       m.side = 2;
       return x;
     };
-    const redo = [],
+    const graver = [],
       tex = (w, h, f) => {
         const c = document.createElement('canvas');
         c.width = w;
         c.height = h;
-        f(c.getContext('2d'));
         const t = new T.CanvasTexture(c);
-        redo.push(() => {
-          const x = c.getContext('2d');
-          x.setTransform(1, 0, 0, 1, 0, 0);
-          f(x);
+        graver.push(() => {
+          f(c.getContext('2d'));
           t.needsUpdate = true;
+          R.initTexture(t);
         });
-        t.encoding = T.sRGBEncoding;
+        t.colorSpace = T.SRGBColorSpace;
         t.anisotropy = 8;
         return t;
       };
@@ -305,6 +304,7 @@ if (self.THREE)
       sx = 0,
       sy = 0,
       on = true,
+      pret = false,
       first = true;
     const V = new T.Vector3();
     const size = () => {
@@ -313,16 +313,12 @@ if (self.THREE)
       R.setSize(W, H, false);
       C.aspect = W / H;
       first = true;
-      const w = $('word'),
-        y0 = w.offsetTop + w.offsetHeight,
-        y1 = $('intro').offsetTop;
-      cy = (y0 + y1) / 2 - H / 2 - 8;
-      cs = Math.min(W * 0.68, (y1 - y0) * 0.78);
+      ({ cy, cs } = cadre());
     };
     const read = () => {
       const r = $('accueil').getBoundingClientRect(),
         h = r.height - H;
-      tp = calm || h <= 0 ? 0 : cl(64 - r.top, 0, h * 0.985);
+      tp = h <= 0 ? 0 : cl(64 - r.top, 0, h * 0.985);
     };
     const draw = (t) => {
       const tall = W < H * 0.95,
@@ -373,9 +369,10 @@ if (self.THREE)
         nt.style.opacity = q;
         nt.style.transform = `translateY(${(1 - q) * 70}px)`;
       }
-      R.render(S, C);
+      if (pret) R.render(S, C);
       const i = $('intro'),
         hi = sm(p, 0.02, 0.13);
+      if (!pret) affiche.style.opacity = 1 - hi;
       i.style.opacity = 1 - hi;
       i.style.transform = `translateY(${-hi * 60}px)`;
       i.style.visibility = hi > 0.98 ? 'hidden' : '';
@@ -388,7 +385,7 @@ if (self.THREE)
         c.style.opacity = v;
         c.style.transform = `translateY(${(1 - sm(p, a, a + 0.07)) * 50}px)`;
       });
-      const lo = sm(p, 0.36, 0.42) * (1 - sm(p, 0.53, 0.57));
+      const lo = pret ? sm(p, 0.36, 0.42) * (1 - sm(p, 0.53, 0.57)) : 0;
       lab.className = tall ? 'v' : '';
       [...lab.children].forEach((s, n) => {
         s.style.opacity = lo;
@@ -425,46 +422,42 @@ if (self.THREE)
       sx += (mx - sx) * 0.05;
       sy += (my - sy) * 0.05;
       draw(t);
-      if (!calm) requestAnimationFrame(loop);
-    };
-    const start = () => {
-      st.insertBefore(R.domElement, lab);
-      $('fb').remove();
-      const roStage = new ResizeObserver(() => {
-        size();
-        if (calm) {
-          read();
-          draw(0);
-        }
-      });
-      roStage.observe(st);
-      size();
-      const io = new IntersectionObserver((e) => {
-        const v = e[0].isIntersecting;
-        if (v && !on) {
-          on = true;
-          first = true;
-          requestAnimationFrame(loop);
-        } else if (!v) on = false;
-      });
-      io.observe(pin);
-      addEventListener('pointermove', (e) => {
-        if (e.pointerType === 'mouse') {
-          mx = (e.clientX / innerWidth) * 2 - 1;
-          my = (e.clientY / innerHeight) * 2 - 1;
-        }
-      });
       requestAnimationFrame(loop);
     };
-    start();
-    /* la gravure attend la police */
-    document.fonts?.load('900 40px Archivo').then(() => {
-      redo.forEach((f) => f());
-      size();
-      if (calm) draw(0);
+    const affiche = $('affiche'),
+      pause = () => new Promise((ok) => setTimeout(ok));
+    size();
+    new ResizeObserver(size).observe(st);
+    new IntersectionObserver((e) => {
+      const v = e[0].isIntersecting;
+      if (v && !on) {
+        on = true;
+        first = true;
+        requestAnimationFrame(loop);
+      } else if (!v) on = false;
+    }).observe(pin);
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse') {
+        mx = (e.clientX / innerWidth) * 2 - 1;
+        my = (e.clientY / innerHeight) * 2 - 1;
+      }
     });
+    requestAnimationFrame(loop);
+    self.btlt3d = (async () => {
+      /* la carte graphique compile en parallèle pendant que la page reste fluide ; la gravure attend la police */
+      await Promise.all([R.compileAsync(S, C), document.fonts.load('900 40px Archivo').catch(() => {})]);
+      for (const f of graver) {
+        await pause();
+        f();
+      }
+      pret = true;
+      st.insertBefore(R.domElement, lab);
+      requestAnimationFrame(() => {
+        R.domElement.classList.add('pret');
+        setTimeout(() => affiche.remove(), 450);
+      });
+    })();
   } catch (e) {
     console.warn('3D indisponible', e);
   }
-if (!self.THREE || document.getElementById('fb') || matchMedia('(prefers-reduced-motion:reduce)').matches)
-  document.getElementById('accueil').classList.add('flat');
+if (!self.btlt3d) document.getElementById('accueil').classList.add('flat');

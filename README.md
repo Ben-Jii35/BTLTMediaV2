@@ -6,11 +6,13 @@ Site vitrine de BTLTMedia, en HTML, CSS et JavaScript, sans installation ni comp
 
 - `index.html` : la page d'accueil et tous ses textes.
 - `assets/css/site.css` : tous les styles. La couleur du logo est la variable `--y`, en haut du fichier : la changer suffit, l'objectif 3D compris.
-- `assets/js/site.js` : lien actif de la barre de navigation, menu mobile et diaphragme dessiné affiché quand la 3D n'est pas disponible.
+- `assets/js/site.js` : lien actif de la barre de navigation, menu mobile et place de l'image de l'objectif.
 - `assets/js/objectif.js` : l'objectif 3D de l'accueil, qui se démonte puis s'ouvre sur la suite de la page.
 - `assets/js/bagues.js` : l'objectif vu de côté, dont les bagues tournent pour présenter le contenu, la publicité et les quatre étapes.
-- `assets/js/vendor/three-r128.min.js` : bibliothèque 3D three.js (licence MIT).
+- `assets/js/vendor/three-r160.min.js` : bibliothèque 3D three.js (licence MIT).
 - `assets/fonts/` : police Archivo (licence SIL OFL).
+
+L'image `assets/img/objectif.webp` montre l'objectif dès l'arrivée. La 3D se prépare pendant ce temps, puis prend sa place. Si l'objectif change dans `objectif.js`, refaire cette image.
 
 Le site ne charge aucun fichier depuis un service tiers. Sans WebGL, ou si le visiteur a demandé moins d'animations, la page s'affiche en version simple, sans 3D.
 

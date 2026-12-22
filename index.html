@@ -20,7 +20,12 @@
 <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
 <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/img/objectif.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="assets/css/site.css">
+<script defer src="assets/js/site.js"></script>
+<script defer src="assets/js/vendor/three-r160.min.js"></script>
+<script defer src="assets/js/objectif.js"></script>
+<script defer src="assets/js/bagues.js"></script>
 <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -61,13 +66,13 @@
 <main>
 <section id="accueil"><div class="pin">
 <div id="next">
-<img src="assets/img/tournage.jpg" alt="Sur un tournage : la caméra et le réalisateur en ombres chinoises devant un fond de studio">
+<img src="assets/img/tournage.webp" fetchpriority="low" alt="Sur un tournage : la caméra et le réalisateur en ombres chinoises devant un fond de studio">
 <img class="fl" src="assets/img/tournage-flou-3.jpg" alt=""><img class="fl" src="assets/img/tournage-flou-2.jpg" alt=""><img class="fl" src="assets/img/tournage-flou-1.jpg" alt=""><i id="voile"></i>
 <h2 id="t-approche">On filme, on publie, on diffuse</h2>
 </div>
 <div id="stage">
 <img id="word" src="assets/img/logo-btlt-blanc.png" alt="" width="906" height="507">
-<div id="fb" aria-hidden="true"></div>
+<img id="affiche" src="assets/img/objectif.webp" alt="" width="1000" height="935">
 <div id="lab" aria-hidden="true"></div>
 <div id="intro">
 <h1>Des vidéos qui font venir des clients</h1>
@@ -119,10 +124,5 @@
 <p>Agence de communication et de marketing<br>Rennes et jusqu’à 200&nbsp;km alentour</p>
 <div class="bot"><a href="mentions-legales.html">Mentions légales</a><a href="politique-de-confidentialite.html">Politique de confidentialité</a><span>© 2026 BTLTMedia</span></div>
 </footer>
-
-<script src="assets/js/site.js"></script>
-<script src="assets/js/vendor/three-r128.min.js"></script>
-<script src="assets/js/objectif.js"></script>
-<script src="assets/js/bagues.js"></script>
 </body>
 </html>

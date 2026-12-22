@@ -1,27 +1,31 @@
-/* menu, lien actif et diaphragme de secours */
+/* image de l'objectif, menu et lien actif */
+/* place libre entre le logo et le texte d'accueil, sur téléphone */
+const cadre = () => {
+  const H = stage.clientHeight,
+    y0 = word.offsetTop + word.offsetHeight,
+    y1 = intro.offsetTop;
+  return { cy: (y0 + y1) / 2 - H / 2 - 8, cs: Math.min(stage.clientWidth * 0.68, (y1 - y0) * 0.78) };
+};
 {
-  const $ = (i) => document.getElementById(i),
-    calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  /* diaphragme à 9 lames : même géométrie en SVG et en 3D */
-  const N = 9,
-    PV = 1.32,
-    rad = Math.PI / 180;
-  const lame = (ri = 1.02, ro = 1.62, a = -6 * rad, b = 150 * rad) => {
-    const q = (r, t) => `${(r * Math.cos(t)).toFixed(3)} ${(r * Math.sin(t)).toFixed(3)}`;
-    return `M${q(ri, a)}A${ri} ${ri} 0 0 1 ${q(ri, b)}L${q(ro, b)}A${ro} ${ro} 0 0 0 ${q(ro, a)}z`;
+  const $ = (i) => document.getElementById(i);
+  const AW = 1.2259,
+    AX = -0.0772,
+    AY = 0.0735;
+  /* l'image occupe exactement la place que prendra l'objectif 3D */
+  const poser = () => {
+    const a = $('affiche');
+    if (!a) return;
+    const W = stage.clientWidth,
+      H = stage.clientHeight,
+      haut = W < H * 0.95,
+      { cy, cs } = cadre(),
+      d = haut ? cs : Math.min(H * 0.66, W * 0.37);
+    a.style.cssText = `width:${d * AW}px;left:${W * (haut ? 0.57 : 0.75) + d * AX}px;top:${H / 2 + (haut ? cy : H * 0.075) + d * AY}px`;
   };
-  const lames = (deg, f = '#161616', st = '#fff') =>
-    Array.from(
-      { length: N },
-      (_, i) =>
-        `<path class="lm" transform="rotate(${i * 40}) rotate(${deg} ${PV} 0)" d="${lame()}" fill="${f}" stroke="${st}" stroke-width=".014"/>`,
-    ).join('');
-  let uid = 0;
-  const iris = (deg, back = 'var(--y)') => {
-    const c = 'ic' + uid++;
-    return `<svg viewBox="-1.62 -1.62 3.24 3.24" aria-hidden="true"><defs><clipPath id="${c}"><circle r="1.3"/></clipPath></defs><circle r="1.6" fill="#0a0a0a"/><circle r="1.3" fill="${back}"/><g clip-path="url(#${c})">${lames(deg)}</g><circle r="1.45" fill="none" stroke="#0a0a0a" stroke-width=".3"/><circle r="1.46" fill="none" stroke="#fff" stroke-width=".07" stroke-dasharray=".012 .09"/></svg>`;
-  };
-  $('fb').innerHTML = iris(26, '#fff');
+  poser();
+  new ResizeObserver(poser).observe(stage);
+  document.fonts?.ready.then(poser);
+
   /* barre de navigation : lien actif et menu mobile */
   {
     const h = $('haut'),

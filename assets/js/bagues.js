@@ -1,5 +1,6 @@
-/* ---------- l'objectif, vu de côté : trois bagues gravées à tourner ---------- */
-if (self.THREE && !matchMedia('(prefers-reduced-motion:reduce)').matches)
+/* ---------- l'objectif, vu de côté : trois bagues gravées à tourner ----------
+   Les textes suivent le défilement tout de suite ; la 3D se construit quand celle de l'accueil est prête. */
+if (self.btlt3d)
   try {
     const $ = (i) => document.getElementById(i),
       T = THREE,
@@ -10,283 +11,299 @@ if (self.THREE && !matchMedia('(prefers-reduced-motion:reduce)').matches)
       FL = $('jour');
     const css = getComputedStyle(document.documentElement).getPropertyValue('--y').trim(),
       Y = new T.Color(css).convertSRGBToLinear();
-    const R = new T.WebGLRenderer({ antialias: true, alpha: true });
-    R.outputEncoding = T.sRGBEncoding;
-    R.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1.75 : 2));
-    const S = new T.Scene(),
-      C = new T.PerspectiveCamera(26, 1, 0.1, 80),
-      G = new T.Group();
-    S.add(G);
-    /* studio : deux grands panneaux latéraux qui dessinent le bord du fût */
-    {
-      const E = new T.Scene(),
-        box = (x, y, z, w, h, i, c) => {
-          const m = new T.Mesh(
-            new T.PlaneGeometry(w, h),
-            new T.MeshBasicMaterial({ color: (c || new T.Color(1, 1, 1)).clone().multiplyScalar(i), side: 2 }),
-          );
-          m.position.set(x, y, z);
-          m.lookAt(0, 0, 0);
-          E.add(m);
-        };
-      E.add(new T.Mesh(new T.SphereGeometry(20, 32, 16), new T.MeshBasicMaterial({ color: 0x0b0b0b, side: 1 })));
-      box(-9, 1, 1.5, 1.7, 13, 13);
-      box(9, 0, -1, 1.6, 13, 12);
-      box(-5, 8, 8, 3, 2, 5);
-      box(1, -9, 6, 5, 3, 1.2);
-      box(5, 2, 10, 0.7, 9, 2.2);
-      S.environment = new T.PMREMGenerator(R).fromScene(E, 0.015).texture;
-    }
-    /* la lentille a ses propres reflets : une grande fenêtre et un filet */
-    let EV;
-    {
-      const E = new T.Scene(),
-        box = (x, y, z, w, h, i) => {
-          const m = new T.Mesh(
-            new T.PlaneGeometry(w, h),
-            new T.MeshBasicMaterial({ color: new T.Color(i, i, i), side: 2 }),
-          );
-          m.position.set(x, y, z);
-          m.lookAt(0, 0, 0);
-          E.add(m);
-        };
-      E.add(new T.Mesh(new T.SphereGeometry(20, 32, 16), new T.MeshBasicMaterial({ color: 0, side: 1 })));
-      box(-5.5, 2, 9, 2.6, 9, 14);
-      box(-2.6, 2.4, 10, 0.5, 8, 11);
-      box(7, -3, 8, 0.8, 7, 9);
-      EV = new T.PMREMGenerator(R).fromScene(E, 0.004).texture;
-    }
-    const key = new T.DirectionalLight(0xffffff, 0.8);
-    key.position.set(-3, 3, 8);
-    S.add(key);
-    const MS = [],
-      M = (c, m, r, k = 1, o) => {
-        const x = new T.MeshStandardMaterial({ color: c, metalness: m, roughness: r, ...o });
-        x.userData.k = k;
-        MS.push(x);
-        return x;
-      };
-    const noir = M(0x030303, 0.25, 0.3, 0.8),
-      mat = M(0x030303, 0, 0.55, 0.7),
-      alu = M(0xdcdcdc, 1, 0.24),
-      jau = M(Y, 0, 0.38);
-    const redo = [],
-      tex = (w, h, f) => {
-        const c = document.createElement('canvas');
-        c.width = w;
-        c.height = h;
-        const x = c.getContext('2d'),
-          t = new T.CanvasTexture(c);
-        t.encoding = T.sRGBEncoding;
-        t.anisotropy = 8;
-        const go = () => {
-          x.setTransform(1, 0, 0, 1, 0, 0);
-          x.fillStyle = '#0b0b0b';
-          x.fillRect(0, 0, w, h);
-          x.textAlign = 'center';
-          x.textBaseline = 'alphabetic';
-          f(x);
-          t.needsUpdate = true;
-        };
-        go();
-        redo.push(go);
-        return t;
-      };
-    const ft = (x, s) => {
-      x.font = `900 ${s}px Archivo,Arial,sans-serif`;
-      x.fontStretch = 'expanded';
-    };
-    /* pièces tournées, axe = y */
-    const tour = (y, h, r, m, ri = 1.5, b = 0.035) => {
-      const k = h / 2,
-        o = new T.Mesh(
-          new T.LatheGeometry(
-            [
-              [ri, -k],
-              [r - b, -k],
-              [r, -k + b],
-              [r, k - b],
-              [r - b, k],
-              [ri, k],
-            ].map((a) => new T.Vector2(...a)),
-            160,
-          ),
-          m,
-        );
-      m.side = 2;
-      o.position.y = y;
-      return o;
-    };
-    const cran = (y, h, r, n) => {
-      const g = new T.InstancedMesh(new T.BoxGeometry(((2 * PI * r) / n) * 0.58, h, 0.09), mat, n),
-        o = new T.Object3D();
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * 2 * PI;
-        o.position.set(Math.sin(a) * r, y, Math.cos(a) * r);
-        o.rotation.y = a;
-        o.updateMatrix();
-        g.setMatrixAt(i, o.matrix);
+    let O = null;
+    const pause = () =>
+      new Promise((ok) => (self.requestIdleCallback ? requestIdleCallback(ok, { timeout: 300 }) : setTimeout(ok, 30)));
+    const construire = async () => {
+      const R = new T.WebGLRenderer({ antialias: true, alpha: true });
+      R.debug.checkShaderErrors = false;
+      R.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1.75 : 2));
+      const S = new T.Scene(),
+        C = new T.PerspectiveCamera(26, 1, 0.1, 80),
+        G = new T.Group();
+      S.add(G);
+      /* studio : deux grands panneaux latéraux qui dessinent le bord du fût */
+      {
+        const E = new T.Scene(),
+          box = (x, y, z, w, h, i, c) => {
+            const m = new T.Mesh(
+              new T.PlaneGeometry(w, h),
+              new T.MeshBasicMaterial({ color: (c || new T.Color(1, 1, 1)).clone().multiplyScalar(i), side: 2 }),
+            );
+            m.position.set(x, y, z);
+            m.lookAt(0, 0, 0);
+            E.add(m);
+          };
+        E.add(new T.Mesh(new T.SphereGeometry(20, 32, 16), new T.MeshBasicMaterial({ color: 0x0b0b0b, side: 1 })));
+        box(-9, 1, 1.5, 1.7, 13, 13);
+        box(9, 0, -1, 1.6, 13, 12);
+        box(-5, 8, 8, 3, 2, 5);
+        box(1, -9, 6, 5, 3, 1.2);
+        box(5, 2, 10, 0.7, 9, 2.2);
+        S.environment = new T.PMREMGenerator(R).fromScene(E, 0.015).texture;
       }
-      return g;
-    };
-    /* gravure : le milieu du dessin fait face quand la bague est à 0 */
-    const L = 4096,
-      grav = (y, h, r, f) => {
-        const H = Math.round((L * h) / (2 * PI * r)),
+      await pause();
+      /* la lentille a ses propres reflets : une grande fenêtre et un filet */
+      let EV;
+      {
+        const E = new T.Scene(),
+          box = (x, y, z, w, h, i) => {
+            const m = new T.Mesh(
+              new T.PlaneGeometry(w, h),
+              new T.MeshBasicMaterial({ color: new T.Color(i, i, i), side: 2 }),
+            );
+            m.position.set(x, y, z);
+            m.lookAt(0, 0, 0);
+            E.add(m);
+          };
+        E.add(new T.Mesh(new T.SphereGeometry(20, 32, 16), new T.MeshBasicMaterial({ color: 0, side: 1 })));
+        box(-5.5, 2, 9, 2.6, 9, 14);
+        box(-2.6, 2.4, 10, 0.5, 8, 11);
+        box(7, -3, 8, 0.8, 7, 9);
+        EV = new T.PMREMGenerator(R).fromScene(E, 0.004).texture;
+      }
+      await pause();
+      const key = new T.DirectionalLight(0xffffff, 0.8 * PI);
+      key.position.set(-3, 3, 8);
+      S.add(key);
+      const MS = [],
+        M = (c, m, r, k = 1, o) => {
+          const x = new T.MeshStandardMaterial({ color: c, metalness: m, roughness: r, ...o });
+          x.userData.k = k;
+          MS.push(x);
+          return x;
+        };
+      const noir = M(0x030303, 0.25, 0.3, 0.8),
+        mat = M(0x030303, 0, 0.55, 0.7),
+        alu = M(0xdcdcdc, 1, 0.24),
+        jau = M(Y, 0, 0.38);
+      const graver = [],
+        tex = (w, h, f) => {
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const x = c.getContext('2d'),
+            t = new T.CanvasTexture(c);
+          t.colorSpace = T.SRGBColorSpace;
+          t.anisotropy = 8;
+          graver.push(() => {
+            x.setTransform(1, 0, 0, 1, 0, 0);
+            x.fillStyle = '#0b0b0b';
+            x.fillRect(0, 0, w, h);
+            x.textAlign = 'center';
+            x.textBaseline = 'alphabetic';
+            f(x);
+            t.needsUpdate = true;
+            R.initTexture(t);
+          });
+          return t;
+        };
+      const ft = (x, s) => {
+        x.font = `900 ${s}px Archivo,Arial,sans-serif`;
+        x.fontStretch = 'expanded';
+      };
+      /* pièces tournées, axe = y */
+      const tour = (y, h, r, m, ri = 1.5, b = 0.035) => {
+        const k = h / 2,
           o = new T.Mesh(
-            new T.CylinderGeometry(r, r, h, 160, 1, true, -PI),
-            M(0xffffff, 0.1, 0.5, 0.42, { map: tex(L, H, (x) => f(x, H)) }),
+            new T.LatheGeometry(
+              [
+                [ri, -k],
+                [r - b, -k],
+                [r, -k + b],
+                [r, k - b],
+                [r - b, k],
+                [ri, k],
+              ].map((a) => new T.Vector2(...a)),
+              160,
+            ),
+            m,
           );
+        m.side = 2;
         o.position.y = y;
         return o;
       };
-    const X = (a) => L * (0.5 + a / (2 * PI));
-    const echelle = (mot, g, d) => (x, H) => {
-      x.fillStyle = css;
-      ft(x, H * 0.62);
-      x.fillText(mot, X(0), H * 0.74);
-      const s = (L, sg, c) =>
-        L.forEach((t, i) => {
-          const p = X(sg * (1.2 + i * 0.33));
-          x.fillStyle = c;
-          ft(x, H * 0.4);
-          x.fillText(t, p, H * 0.8);
-          x.fillRect(p - 4, 0, 8, H * 0.26);
-          x.fillStyle = '#8a8a8a';
-          for (let k = 1; k < 4; k++) x.fillRect(p + sg * k * 0.0825 * L_ - 2, 0, 4, H * 0.15);
-        });
-      const L_ = 4096 / (2 * PI);
-      s(g, -1, '#fff');
-      s(d, 1, '#9a9a9a');
-    };
-    const bague = (...m) => {
-      const g = new T.Group();
-      g.add(...m);
-      G.add(g);
-      return g;
-    };
-    /* 1. mise au point = contenu */
-    const b1 = bague(
-      tour(2.15, 1.34, 1.9, noir),
-      grav(
-        1.79,
-        0.6,
-        1.905,
-        echelle('CONTENU', ['∞', '10', '5', '3', '2', '1', '0,5'], ['ft', '30', '15', '10', '7', '5', '3']),
-      ),
-      cran(2.47, 0.66, 1.92, 96),
-    );
-    /* 2. ouverture = publicité */
-    const b2 = bague(
-      tour(0.36, 1.2, 1.94, noir),
-      grav(0.08, 0.62, 1.945, echelle('PUBLICITÉ', ['1,4', '2', '2,8', '4', '5,6', '8', '11'], ['16', '22'])),
-      cran(0.68, 0.46, 1.95, 72),
-    );
-    /* 3. les quatre étapes */
-    const PAS = 0.98,
-      b3 = bague(
-        tour(-1.42, 1.42, 2.02, noir),
-        grav(-1.42, 1.34, 2.025, (x, H) => {
-          for (let i = 0; i < 4; i++) {
-            const p = X(i * PAS);
-            x.fillStyle = '#fff';
-            ft(x, H * 0.86);
-            x.fillText(i + 1, p, H * 0.88);
-            x.fillRect(p - 5, 0, 10, H * 0.17);
-          }
-          for (let k = -13; k < 50; k++) {
-            const p = X((k * PAS) / 8);
-            if (k % 8 || k < 0 || k > 24) {
-              x.fillStyle = '#8a8a8a';
-              x.fillRect(p - 2, 0, 4, H * (k % 4 ? 0.07 : 0.11));
+      const cran = (y, h, r, n) => {
+        const g = new T.InstancedMesh(new T.BoxGeometry(((2 * PI * r) / n) * 0.58, h, 0.09), mat, n),
+          o = new T.Object3D();
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * 2 * PI;
+          o.position.set(Math.sin(a) * r, y, Math.cos(a) * r);
+          o.rotation.y = a;
+          o.updateMatrix();
+          g.setMatrixAt(i, o.matrix);
+        }
+        return g;
+      };
+      /* gravure : le milieu du dessin fait face quand la bague est à 0 */
+      const L = 4096,
+        grav = (y, h, r, f) => {
+          const H = Math.round((L * h) / (2 * PI * r)),
+            o = new T.Mesh(
+              new T.CylinderGeometry(r, r, h, 160, 1, true, -PI),
+              M(0xffffff, 0.1, 0.5, 0.42, { map: tex(L, H, (x) => f(x, H)) }),
+            );
+          o.position.y = y;
+          return o;
+        };
+      const X = (a) => L * (0.5 + a / (2 * PI));
+      const echelle = (mot, g, d) => (x, H) => {
+        x.fillStyle = css;
+        ft(x, H * 0.62);
+        x.fillText(mot, X(0), H * 0.74);
+        const s = (L, sg, c) =>
+          L.forEach((t, i) => {
+            const p = X(sg * (1.2 + i * 0.33));
+            x.fillStyle = c;
+            ft(x, H * 0.4);
+            x.fillText(t, p, H * 0.8);
+            x.fillRect(p - 4, 0, 8, H * 0.26);
+            x.fillStyle = '#8a8a8a';
+            for (let k = 1; k < 4; k++) x.fillRect(p + sg * k * 0.0825 * L_ - 2, 0, 4, H * 0.15);
+          });
+        const L_ = 4096 / (2 * PI);
+        s(g, -1, '#fff');
+        s(d, 1, '#9a9a9a');
+      };
+      const bague = (...m) => {
+        const g = new T.Group();
+        g.add(...m);
+        G.add(g);
+        return g;
+      };
+      /* 1. mise au point = contenu */
+      const b1 = bague(
+        tour(2.15, 1.34, 1.9, noir),
+        grav(
+          1.79,
+          0.6,
+          1.905,
+          echelle('CONTENU', ['∞', '10', '5', '3', '2', '1', '0,5'], ['ft', '30', '15', '10', '7', '5', '3']),
+        ),
+        cran(2.47, 0.66, 1.92, 96),
+      );
+      /* 2. ouverture = publicité */
+      const b2 = bague(
+        tour(0.36, 1.2, 1.94, noir),
+        grav(0.08, 0.62, 1.945, echelle('PUBLICITÉ', ['1,4', '2', '2,8', '4', '5,6', '8', '11'], ['16', '22'])),
+        cran(0.68, 0.46, 1.95, 72),
+      );
+      /* 3. les quatre étapes */
+      const PAS = 0.98,
+        b3 = bague(
+          tour(-1.42, 1.42, 2.02, noir),
+          grav(-1.42, 1.34, 2.025, (x, H) => {
+            for (let i = 0; i < 4; i++) {
+              const p = X(i * PAS);
+              x.fillStyle = '#fff';
+              ft(x, H * 0.86);
+              x.fillText(i + 1, p, H * 0.88);
+              x.fillRect(p - 5, 0, 10, H * 0.17);
             }
-          }
+            for (let k = -13; k < 50; k++) {
+              const p = X((k * PAS) / 8);
+              if (k % 8 || k < 0 || k > 24) {
+                x.fillStyle = '#8a8a8a';
+                x.fillRect(p - 2, 0, 4, H * (k % 4 ? 0.07 : 0.11));
+              }
+            }
+          }),
+        );
+      /* fût fixe, repère jaune et face avant */
+      const rep = (y, h, r) => {
+        const o = new T.Mesh(new T.BoxGeometry(0.055, h, 0.03), new T.MeshBasicMaterial({ color: Y }));
+        o.position.set(0, y, r);
+        return o;
+      };
+      G.add(
+        tour(1.24, 0.42, 1.82, noir),
+        rep(1.24, 0.4, 1.82),
+        tour(-0.47, 0.4, 1.86, noir),
+        rep(-0.47, 0.38, 1.86),
+        tour(-2.19, 0.1, 1.96, jau),
+        tour(-2.56, 0.62, 2.06, noir, 1.42),
+        tour(3.5, 1.3, 1.76, noir, 1.2),
+        tour(4.3, 0.3, 1.6, alu, 1.1),
+        grav(-0.47, 0.3, 1.863, (x, H) => {
+          x.fillStyle = '#fff';
+          ft(x, H * 0.6);
+          x.fillText('35 MM', X(-0.62), H * 0.71);
+          x.fillText('VITRÉ', X(0.6), H * 0.71);
         }),
       );
-    /* fût fixe, repère jaune et face avant */
-    const rep = (y, h, r) => {
-      const o = new T.Mesh(new T.BoxGeometry(0.055, h, 0.03), new T.MeshBasicMaterial({ color: Y }));
-      o.position.set(0, y, r);
-      return o;
-    };
-    G.add(
-      tour(1.24, 0.42, 1.82, noir),
-      rep(1.24, 0.4, 1.82),
-      tour(-0.47, 0.4, 1.86, noir),
-      rep(-0.47, 0.38, 1.86),
-      tour(-2.19, 0.1, 1.96, jau),
-      tour(-2.56, 0.62, 2.06, noir, 1.42),
-      tour(3.5, 1.3, 1.76, noir, 1.2),
-      tour(4.3, 0.3, 1.6, alu, 1.1),
-      grav(-0.47, 0.3, 1.863, (x, H) => {
-        x.fillStyle = '#fff';
-        ft(x, H * 0.6);
-        x.fillText('35 MM', X(-0.62), H * 0.71);
-        x.fillText('VITRÉ', X(0.6), H * 0.71);
-      }),
-    );
-    const fa = new T.Mesh(
-      new T.RingGeometry(1.5, 2.02, 160),
-      M(0xffffff, 0.1, 0.5, 0.45, {
-        map: tex(2048, 2048, (x) => {
-          x.translate(1024, 1024);
-          ft(x, 112);
-          x.textBaseline = 'middle';
-          const wr = (s, a0, c) => {
-            x.fillStyle = c;
-            const w = [...s].map((q) => x.measureText(q).width + 16),
-              n = w.reduce((a, b) => a + b, 0);
-            let a = a0 - n / 2 / 890;
-            w.forEach((v, i) => {
-              a += v / 2 / 890;
-              x.save();
-              x.rotate(a);
-              x.fillText(s[i], 0, -890);
-              x.restore();
-              a += v / 2 / 890;
-            });
-          };
-          wr('BTLTMEDIA', 0, '#fff');
-          wr('RENNES', 1.3, css);
-          wr('VITRÉ', 2.35, '#fff');
-          wr('SAINT-MALO', -1.6, css);
+      const fa = new T.Mesh(
+        new T.RingGeometry(1.5, 2.02, 160),
+        M(0xffffff, 0.1, 0.5, 0.45, {
+          map: tex(2048, 2048, (x) => {
+            x.translate(1024, 1024);
+            ft(x, 112);
+            x.textBaseline = 'middle';
+            const wr = (s, a0, c) => {
+              x.fillStyle = c;
+              const w = [...s].map((q) => x.measureText(q).width + 16),
+                n = w.reduce((a, b) => a + b, 0);
+              let a = a0 - n / 2 / 890;
+              w.forEach((v, i) => {
+                a += v / 2 / 890;
+                x.save();
+                x.rotate(a);
+                x.fillText(s[i], 0, -890);
+                x.restore();
+                a += v / 2 / 890;
+              });
+            };
+            wr('BTLTMEDIA', 0, '#fff');
+            wr('RENNES', 1.3, css);
+            wr('VITRÉ', 2.35, '#fff');
+            wr('SAINT-MALO', -1.6, css);
+          }),
         }),
-      }),
-    );
-    fa.rotation.x = PI / 2;
-    fa.position.y = -2.872;
-    G.add(fa);
-    /* lentille : bombée, avec la lumière derrière */
-    const lu = new T.Mesh(
-      new T.CircleGeometry(1.42, 96),
-      new T.MeshBasicMaterial({ color: Y, transparent: true, opacity: 0 }),
-    );
-    lu.rotation.x = PI / 2;
-    lu.position.y = -2.3;
-    const vg = new T.SphereGeometry(2.6, 96, 32, 0, 2 * PI, PI - 0.58, 0.58);
-    const ver = new T.Mesh(
-      vg,
-      new T.MeshStandardMaterial({
-        color: 0x020202,
-        metalness: 0,
-        roughness: 0.03,
-        transparent: true,
-        opacity: 0.5,
-        envMap: EV,
-        envMapIntensity: 1.6,
-      }),
-    );
-    ver.position.y = -0.24;
-    const fo = new T.Mesh(new T.CircleGeometry(1.45, 96), new T.MeshBasicMaterial({ color: 0x050505 }));
-    fo.rotation.x = PI / 2;
-    fo.position.y = -2.28;
-    const it = [1.15, 0.86, 0.6].map((r, i) => {
-      const o = new T.Mesh(new T.TorusGeometry(r, 0.03, 12, 96), i === 1 ? jau : noir);
-      o.rotation.x = PI / 2;
-      o.position.y = -2.36 + i * 0.02;
-      return o;
-    });
-    G.add(fo, lu, ...it, ver);
+      );
+      fa.rotation.x = PI / 2;
+      fa.position.y = -2.872;
+      G.add(fa);
+      /* lentille : bombée, avec la lumière derrière */
+      const lu = new T.Mesh(
+        new T.CircleGeometry(1.42, 96),
+        new T.MeshBasicMaterial({ color: Y, transparent: true, opacity: 0 }),
+      );
+      lu.rotation.x = PI / 2;
+      lu.position.y = -2.3;
+      const vg = new T.SphereGeometry(2.6, 96, 32, 0, 2 * PI, PI - 0.58, 0.58);
+      const ver = new T.Mesh(
+        vg,
+        new T.MeshStandardMaterial({
+          color: 0x020202,
+          metalness: 0,
+          roughness: 0.03,
+          transparent: true,
+          opacity: 0.5,
+          envMap: EV,
+          envMapIntensity: 1.6,
+        }),
+      );
+      ver.position.y = -0.24;
+      const fo = new T.Mesh(new T.CircleGeometry(1.45, 96), new T.MeshBasicMaterial({ color: 0x050505 }));
+      fo.rotation.x = PI / 2;
+      fo.position.y = -2.28;
+      const it = [1.15, 0.86, 0.6].map((r, i) => {
+        const o = new T.Mesh(new T.TorusGeometry(r, 0.03, 12, 96), i === 1 ? jau : noir);
+        o.rotation.x = PI / 2;
+        o.position.y = -2.36 + i * 0.02;
+        return o;
+      });
+      G.add(fo, lu, ...it, ver);
+      await Promise.all([R.compileAsync(S, C), document.fonts.load('900 40px Archivo').catch(() => {})]);
+      for (const f of graver) {
+        await pause();
+        f();
+      }
+      O = { R, S, C, G, b1, b2, b3, MS, key, lu, PAS };
+      size();
+      PN.insertBefore(R.domElement, PN.querySelector('.act'));
+      draw(0);
+      requestAnimationFrame(() => R.domElement.classList.add('pret'));
+    };
 
     const cl = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a))),
       sm = (x, a, b) => {
@@ -318,8 +335,10 @@ if (self.THREE && !matchMedia('(prefers-reduced-motion:reduce)').matches)
     const size = () => {
       W = PN.clientWidth;
       H = PN.clientHeight;
-      R.setSize(W, H, false);
-      C.aspect = W / H;
+      if (O) {
+        O.R.setSize(W, H, false);
+        O.C.aspect = W / H;
+      }
       first = true;
     };
     const read = () => {
@@ -329,9 +348,24 @@ if (self.THREE && !matchMedia('(prefers-reduced-motion:reduce)').matches)
     };
     const draw = (t) => {
       const tall = W < H * 1.05,
+        jour = sm(u, 1.7, 2.08);
+      if (O) rendre(t, tall, jour);
+      /* pleine ouverture : la lumière sort par la lentille */
+      FL.style.clipPath = `circle(${jour * 175}% at ${tall ? 50 : 72.5}% ${tall ? 56 : 92}%)`;
+      SH.classList.toggle('jour', u > 1.9);
+      A.forEach((e, i) => {
+        const v =
+          (i ? sm(u, i + 0.04, i + 0.2) : 1) *
+          (i < N - 1 ? 1 - sm(u, i + (i === 1 ? 0.68 : 0.84), i + (i === 1 ? 0.8 : 0.97)) : 1);
+        e.style.opacity = v;
+        e.style.visibility = v < 0.01 ? 'hidden' : 'visible';
+        e.style.transform = `translateY(${((i ? 1 - sm(u, i + 0.04, i + 0.24) : 0) - (i < N - 1 ? sm(u, i + 0.82, i + 1) : 0)) * 40}px)`;
+      });
+    };
+    const rendre = (t, tall, jour) => {
+      const { R, S, C, G, b1, b2, b3, MS, key, lu, PAS } = O,
         c1 = cr(u, 0.12, 0.72),
         c2 = cr(u, 1.06, 1.6),
-        jour = sm(u, 1.7, 2.08),
         et = sm(u, 1.75, 2.15),
         fin = sm(u, 5.86, 6.4);
       b1.rotation.y = 2.85 * (1 - c1);
@@ -355,23 +389,12 @@ if (self.THREE && !matchMedia('(prefers-reduced-motion:reduce)').matches)
         'ZXY',
       );
       G.rotation.y += fin * 0.42;
-      G.position.set(0, uy - (fin ? 0 : 0), -fin * 1.4);
+      G.position.set(0, uy, -fin * 1.4);
       const am = mix(0.34 + c1 * 0.3 + c2 * 0.3, 1, jour);
       MS.forEach((m) => (m.envMapIntensity = 1.05 * am * m.userData.k));
-      key.intensity = 0.6 * am;
+      key.intensity = 0.6 * PI * am;
       lu.material.opacity = 0.9 * sm(u, 1.3, 1.62) * (1 - fin);
-      /* pleine ouverture : la lumière sort par la lentille */
-      FL.style.clipPath = `circle(${jour * 175}% at ${tall ? 50 : 72.5}% ${tall ? 56 : 92}%)`;
-      SH.classList.toggle('jour', u > 1.9);
       R.render(S, C);
-      A.forEach((e, i) => {
-        const v =
-          (i ? sm(u, i + 0.04, i + 0.2) : 1) *
-          (i < N - 1 ? 1 - sm(u, i + (i === 1 ? 0.68 : 0.84), i + (i === 1 ? 0.8 : 0.97)) : 1);
-        e.style.opacity = v;
-        e.style.visibility = v < 0.01 ? 'hidden' : 'visible';
-        e.style.transform = `translateY(${((i ? 1 - sm(u, i + 0.04, i + 0.24) : 0) - (i < N - 1 ? sm(u, i + 0.82, i + 1) : 0)) * 40}px)`;
-      });
     };
     const loop = (t) => {
       if (!on) return;
@@ -384,7 +407,6 @@ if (self.THREE && !matchMedia('(prefers-reduced-motion:reduce)').matches)
       draw(t);
       requestAnimationFrame(loop);
     };
-    PN.insertBefore(R.domElement, PN.querySelector('.act'));
     SH.classList.add('live');
     const roShow = new ResizeObserver(size);
     roShow.observe(PN);
@@ -410,10 +432,10 @@ if (self.THREE && !matchMedia('(prefers-reduced-motion:reduce)').matches)
         my = (e.clientY / innerHeight) * 2 - 1;
       }
     });
-    document.fonts?.load('900 40px Archivo').then(() => {
-      redo.forEach((f) => f());
-      draw(0);
-    });
+    btlt3d
+      .then(pause)
+      .then(construire)
+      .catch((e) => console.warn('Bagues indisponibles', e));
   } catch (e) {
     console.warn('Scène 2 indisponible', e);
     document.getElementById('approche').classList.remove('live');
