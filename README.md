@@ -30,7 +30,7 @@ Compression utilisée, à partir du fichier d'origine :
 ffmpeg -i original.mp4 -c:v libx264 -crf 27 -preset slow -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart presentation.mp4
 ```
 
-Si la durée change, corriger aussi « 1 min 55 » dans `index.html`.
+Dans `index.html`, augmenter aussi le numéro `?v=2` après les noms des fichiers, pour que les visiteurs ne gardent pas l'ancienne vidéo en mémoire. Si la durée change, corriger aussi « 1 min 55 » dans `index.html`.
 
 ## Contact
 

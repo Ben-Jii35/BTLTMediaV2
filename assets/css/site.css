@@ -823,8 +823,12 @@ footer p,
   .lecture .mot {
     visibility: visible;
   }
+  /* sur téléphone, la vidéo va d'un bord à l'autre de l'écran */
+  .ecran {
+    margin-inline: calc(-1 * max(5vw, 18px));
+  }
   #lire span {
-    left: 0;
+    left: max(5vw, 18px);
     bottom: 0;
     min-height: 52px;
     padding: 8px 20px;
