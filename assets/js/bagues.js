@@ -238,27 +238,37 @@ if (self.btlt3d)
             x.translate(1024, 1024);
             ft(x, 112);
             x.textBaseline = 'middle';
-            const wr = (s, a0, c) => {
-              x.fillStyle = c;
-              const w = [...s].map((q) => x.measureText(q).width + 16),
-                n = w.reduce((a, b) => a + b, 0);
-              let a = a0 - n / 2 / 890;
-              w.forEach((v, i) => {
-                a += v / 2 / 890;
+            /* même intervalle entre tous les mots, BTLTMEDIA en haut quand l'objectif nous fait face */
+            const mots = [
+              ['BTLTMEDIA', '#fff'],
+              ['RENNES', css],
+              ['SAINT-MALO', '#fff'],
+              ['VITRÉ', css],
+              ['35', '#fff'],
+            ].map(([s, c]) => ({ s, c, l: [...s].map((q) => (x.measureText(q).width + 16) / 890) }));
+            const long = (m) => m.l.reduce((a, b) => a + b, 0),
+              vide = (2 * PI - mots.reduce((a, m) => a + long(m), 0)) / mots.length;
+            let a = -0.42 - long(mots[0]) / 2;
+            for (const m of mots) {
+              x.fillStyle = m.c;
+              m.l.forEach((v, i) => {
                 x.save();
-                x.rotate(a);
-                x.fillText(s[i], 0, -890);
+                x.rotate(a + v / 2);
+                x.fillText(m.s[i], 0, -890);
                 x.restore();
-                a += v / 2 / 890;
+                a += v;
               });
-            };
-            wr('BTLTMEDIA', 0, '#fff');
-            wr('RENNES', 1.3, css);
-            wr('VITRÉ', 2.35, '#fff');
-            wr('SAINT-MALO', -1.6, css);
+              a += vide;
+            }
           }),
         }),
       );
+      /* lettres aussi blanches que sur l'objectif de l'accueil */
+      Object.assign(fa.material, {
+        emissive: new T.Color(1, 1, 1),
+        emissiveMap: fa.material.map,
+        emissiveIntensity: 0.45,
+      });
       fa.rotation.x = PI / 2;
       fa.position.y = -2.872;
       G.add(fa);
