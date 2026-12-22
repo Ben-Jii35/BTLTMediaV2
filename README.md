@@ -16,6 +16,22 @@ L'image `assets/img/objectif.webp` montre l'objectif dès l'arrivée. La 3D se p
 
 Le site ne charge aucun fichier depuis un service tiers. Sans WebGL, ou si le visiteur a demandé moins d'animations, la page s'affiche en version simple, sans 3D.
 
+## Vidéo de présentation
+
+La vidéo n'est téléchargée qu'au clic, elle ne ralentit donc pas l'arrivée sur la page. Pour la changer (par exemple avec une autre voix), remplacer ces fichiers en gardant leurs noms :
+
+- `assets/video/presentation.mp4` : la vidéo, compressée pour le web.
+- `assets/video/presentation.vtt` : les sous-titres.
+- `assets/img/video-affiche.webp` : l'image affichée avant la lecture.
+
+Compression utilisée, à partir du fichier d'origine :
+
+```
+ffmpeg -i original.mp4 -c:v libx264 -crf 27 -preset slow -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart presentation.mp4
+```
+
+Si la durée change, corriger aussi « 1 min 55 » dans `index.html`.
+
 ## Contact
 
 Il n'y a pas de formulaire : les visiteurs écrivent à `contact@btlt-media.fr` ou sur Instagram. La boîte `contact@btlt-media.fr` doit exister et être relevée.

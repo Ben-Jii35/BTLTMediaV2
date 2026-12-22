@@ -460,6 +460,87 @@ header .btn {
   outline-color: var(--y);
   box-shadow: none;
 }
+/* vidéo de présentation : le fichier n'est chargé qu'au clic */
+#video {
+  padding: clamp(28px, 4.5vh, 48px) max(5vw, 18px) clamp(48px, 9vh, 110px);
+}
+.film {
+  position: relative;
+  width: min(100%, (100vh - 128px) * 16 / 9, 1400px);
+  margin: auto;
+}
+.ecran {
+  position: relative;
+  aspect-ratio: 16 / 9;
+}
+.ecran video,
+#lire img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#lire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--k);
+  font: inherit;
+  cursor: pointer;
+}
+#lire[hidden] {
+  display: none;
+}
+#lire span {
+  position: absolute;
+  left: 7%;
+  bottom: 15%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 28px;
+  background: var(--y);
+  font-size: 20px;
+  font-weight: 800;
+  transition: background 0.2s;
+}
+#lire:hover span {
+  background: #fff;
+}
+#lire svg {
+  width: 15px;
+  height: 18px;
+}
+#lire small {
+  font-size: 16px;
+  font-weight: 500;
+}
+.mot {
+  position: absolute;
+  z-index: 1;
+  left: 7%;
+  top: 21%;
+  width: 45%;
+  pointer-events: none;
+}
+.mot h2 {
+  font-size: clamp(36px, 4.8vw, 70px);
+}
+.mot p {
+  margin-top: 18px;
+  max-width: 22em;
+  font-size: clamp(17px, 1.5vw, 21px);
+  line-height: 1.45;
+}
+.lecture .mot {
+  visibility: hidden;
+}
+
 /* sans 3D : les blocs se suivent simplement */
 .act {
   padding: clamp(32px, 5vw, 64px) max(5vw, 18px);
@@ -731,6 +812,23 @@ footer p,
   }
   #accueil {
     height: 520vh;
+  }
+}
+@media (max-width: 860px) {
+  .mot {
+    position: static;
+    width: auto;
+    margin-bottom: 24px;
+  }
+  .lecture .mot {
+    visibility: visible;
+  }
+  #lire span {
+    left: 0;
+    bottom: 0;
+    min-height: 52px;
+    padding: 8px 20px;
+    font-size: 17px;
   }
 }
 @media (max-aspect-ratio: 21/20) {

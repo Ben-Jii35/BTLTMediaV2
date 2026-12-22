@@ -68,4 +68,27 @@ const cadre = () => {
     });
     matchMedia('(min-width:941px)').addEventListener('change', () => set(false));
   }
+
+  /* vidéo : l'affiche laisse place au lecteur au clic, et la lecture s'arrête quand on quitte la section */
+  {
+    const v = $('film'),
+      b = $('lire'),
+      lecture = (o) => {
+        b.hidden = o;
+        $('video').classList.toggle('lecture', o);
+      };
+    lecture(false);
+    b.onclick = () => {
+      lecture(true);
+      v.play();
+      v.focus({ preventScroll: true });
+    };
+    v.onplay = () => lecture(true);
+    v.onended = () => {
+      if (!document.fullscreenElement) lecture(false);
+    };
+    new IntersectionObserver((e) => {
+      if (!e[0].isIntersecting && !document.fullscreenElement && !document.pictureInPictureElement) v.pause();
+    }).observe(v);
+  }
 }
