@@ -276,17 +276,7 @@ if (self.THREE && !matchMedia('(prefers-reduced-motion:reduce)').matches)
     lum.visible = false;
     S.add(lum);
 
-    const lab = $('lab');
-    lab.innerHTML = ['Audit & stratégie', 'Tournage & montage', 'Publication', 'Publicité Meta Ads']
-      .map((t) => `<span>${t}</span>`)
-      .join('');
-    const LP = [
-        [bez, 2.02],
-        [foc, 1.95],
-        [ir, 1.62],
-        [parts[parts.length - 1].g, 1.7],
-      ],
-      cap = [...st.querySelectorAll('.cap')];
+    const cap = [...st.querySelectorAll('.cap')];
     const cl = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a))),
       sm = (x, a, b) => {
         x = cl(x, a, b);
@@ -306,7 +296,6 @@ if (self.THREE && !matchMedia('(prefers-reduced-motion:reduce)').matches)
       on = true,
       pret = false,
       first = true;
-    const V = new T.Vector3();
     const size = () => {
       W = st.clientWidth;
       H = st.clientHeight;
@@ -385,25 +374,6 @@ if (self.THREE && !matchMedia('(prefers-reduced-motion:reduce)').matches)
         c.style.opacity = v;
         c.style.transform = `translateY(${(1 - sm(p, a, a + 0.07)) * 50}px)`;
       });
-      const lo = pret ? sm(p, 0.36, 0.42) * (1 - sm(p, 0.53, 0.57)) : 0;
-      lab.className = tall ? 'v' : '';
-      [...lab.children].forEach((s, n) => {
-        s.style.opacity = lo;
-        if (lo) {
-          const [g, r] = LP[n];
-          V.set(tall ? r : 0, tall ? 0 : r, 0).applyMatrix4(g.matrixWorld);
-          /* point haut (ou droit) de la pièce, à l'écran */
-          V.setFromMatrixPosition(g.matrixWorld);
-          if (tall) V.x += r;
-          else V.y += r * 0.98;
-          V.project(C);
-          const x = ((V.x + 1) / 2) * W,
-            y = ((1 - V.y) / 2) * H;
-          s.style.transform = tall
-            ? `translate(${x + 30}px,${y}px) translateY(-50%)`
-            : `translate(${x}px,${y - 34}px) translate(-50%,-100%)`;
-        }
-      });
       /* mise au point : blanc, puis de moins en moins flou, puis net */
       VO.style.opacity = 1 - sm(f, 0.1, 0.4);
       FL[2].style.opacity = 1 - sm(f, 0.38, 0.58);
@@ -451,7 +421,7 @@ if (self.THREE && !matchMedia('(prefers-reduced-motion:reduce)').matches)
         f();
       }
       pret = true;
-      st.insertBefore(R.domElement, lab);
+      st.insertBefore(R.domElement, $('intro'));
       requestAnimationFrame(() => {
         R.domElement.classList.add('pret');
         setTimeout(() => affiche.remove(), 450);

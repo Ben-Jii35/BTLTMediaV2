@@ -66,7 +66,7 @@ const cadre = () => {
         B.focus();
       }
     });
-    matchMedia('(min-width:941px)').addEventListener('change', () => set(false));
+    matchMedia('(min-width:1021px)').addEventListener('change', () => set(false));
   }
 
   /* vidéo : version verticale sur téléphone ; l'affiche laisse place au lecteur au clic, et la lecture s'arrête quand on quitte la section */

@@ -63,8 +63,8 @@ h2,
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(30px, 3.7vw, 52px);
-  line-height: 1.02;
+  font-size: clamp(32px, min(4.7vw, 8.2vh), 72px);
+  line-height: 1;
 }
 h2 {
   font-size: clamp(36px, 6.4vw, 92px);
@@ -276,7 +276,7 @@ header .btn {
 
 /* accueil : la scène reste collée ; la suite du site est dessous et apparaît par le diaphragme */
 #accueil {
-  height: 600vh;
+  height: 440vh;
   position: relative;
   background: var(--y);
 }
@@ -323,63 +323,30 @@ header .btn {
   position: absolute;
   left: max(4vw, 14px);
   top: clamp(12px, 3vh, 30px);
-  width: min(54vw, 64vh, 800px);
+  width: min(31vw, 38vh, 520px);
   height: auto;
 }
 #intro {
   position: absolute;
   left: max(5vw, 18px);
   bottom: clamp(44px, 7.5vh, 76px);
-  width: min(600px, calc(100% - 36px));
+  width: min(46vw, 760px);
 }
 #intro p {
-  font-size: 17px;
-  line-height: 1.5;
-  margin: 12px 0 18px;
-  max-width: 31em;
+  font-size: clamp(17px, 1.5vw, 21px);
+  line-height: 1.45;
+  margin: 18px 0 24px;
+  max-width: 27em;
 }
 .cap {
   position: absolute;
   left: max(5vw, 18px);
   right: max(5vw, 18px);
   bottom: clamp(28px, 7vh, 72px);
-  font-size: clamp(28px, 4.5vw, 64px);
-  max-width: 17em;
+  font-size: clamp(28px, 4vw, 64px);
+  max-width: 22em;
   opacity: 0;
   pointer-events: none;
-}
-#lab span {
-  position: absolute;
-  left: 0;
-  top: 0;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.15;
-  opacity: 0;
-  white-space: nowrap;
-}
-#lab span::before {
-  content: '';
-  position: absolute;
-  background: var(--k);
-  left: 50%;
-  top: 100%;
-  width: 2px;
-  height: 26px;
-  margin-top: 4px;
-}
-#lab.v span {
-  font-size: 14px;
-  width: 108px;
-  white-space: normal;
-}
-#lab.v span::before {
-  left: auto;
-  right: 100%;
-  top: 50%;
-  width: 18px;
-  height: 2px;
-  margin: 0 5px 0 0;
 }
 #next {
   position: absolute;
@@ -563,14 +530,39 @@ header .btn {
   margin-top: 20px;
   max-width: 32em;
 }
-.act small {
-  display: block;
-  font-size: 18px;
-  font-weight: 700;
-  margin-bottom: 12px;
-}
 .act .btn {
   margin-top: 26px;
+}
+/* les quatre étapes : tous les titres visibles, l'étape en cours dépliée */
+.pas ol {
+  list-style: none;
+  counter-reset: pas;
+  margin-top: clamp(20px, 3.4vh, 36px);
+}
+.pas li {
+  counter-increment: pas;
+  position: relative;
+  padding: 0 0 clamp(20px, 3vh, 30px) 2.6em;
+  font-size: clamp(19px, 1.5vw, 22px);
+}
+.pas li::before {
+  content: counter(pas);
+  position: absolute;
+  left: 0;
+  top: -0.1em;
+  font-size: 1.5em;
+  line-height: 1.15;
+  font-weight: 900;
+  font-stretch: 125%;
+}
+.act.pas h3 {
+  font-size: clamp(22px, 2.2vw, 34px);
+  line-height: 1.1;
+  font-stretch: 118%;
+  letter-spacing: -0.03em;
+}
+.act.pas p {
+  margin-top: 8px;
 }
 #approche {
   position: relative;
@@ -585,13 +577,13 @@ header .btn {
   display: none;
 }
 #approche > i {
-  top: 40%;
+  top: 31%;
 }
 .live > i {
-  top: calc((600vh - 100vh + 64px) * 0.36) !important;
+  top: calc((540vh - 100vh + 64px) * 0.36) !important;
 }
 .live.k {
-  height: 600vh;
+  height: 540vh;
   background: var(--k);
 }
 .live .plateau {
@@ -621,6 +613,11 @@ header .btn {
   border-color: var(--y);
   color: var(--k);
 }
+#approche:not(.live) .act .btn.line {
+  background: none;
+  border-color: #fff;
+  color: #fff;
+}
 @media (max-width: 600px) {
   .flat #stage {
     min-height: 650px;
@@ -632,9 +629,29 @@ header .btn {
     font-size: 31px;
   }
 }
-.live .act small {
-  position: absolute;
-  clip-path: inset(50%);
+.live .pas li {
+  padding-bottom: clamp(10px, 1.8vh, 18px);
+  opacity: 0.6;
+  cursor: pointer;
+  transition: opacity 0.3s;
+}
+.live .pas li:hover {
+  opacity: 0.85;
+}
+.live .pas li.ici {
+  opacity: 1;
+}
+.live .act.pas p {
+  max-height: 0;
+  margin-top: 0;
+  overflow: hidden;
+  transition:
+    max-height 0.35s,
+    margin 0.35s;
+}
+.live .act.pas .ici p {
+  max-height: 9em;
+  margin-top: 8px;
 }
 .live .act {
   position: absolute;
@@ -784,7 +801,7 @@ footer p,
   padding: 10px 0;
   margin-block: -10px;
 }
-@media (max-width: 940px) {
+@media (max-width: 1020px) {
   nav {
     display: none;
   }
@@ -814,7 +831,7 @@ footer p,
     font-size: clamp(23px, 7.1vw, 58px);
   }
   #accueil {
-    height: 520vh;
+    height: 400vh;
   }
 }
 @media (max-width: 860px) {
@@ -865,6 +882,18 @@ footer p,
   bottom: 8%;
 }
 @media (max-aspect-ratio: 21/20) {
+  #word {
+    width: min(48vw, 24vh);
+  }
+  #intro {
+    width: min(620px, 100% - 36px);
+  }
+  h1 {
+    font-size: clamp(30px, 7vw, 60px);
+  }
+  .live .plateau {
+    min-height: 0;
+  }
   .live .act {
     top: auto;
     width: 100%;
@@ -880,9 +909,21 @@ footer p,
     line-height: 1.42;
     margin-top: 12px;
   }
-  .act small {
-    margin-bottom: 6px;
-    font-size: 16px;
+  .live .pas h2 {
+    font-size: clamp(20px, 6.1vw, 40px);
+  }
+  .live .pas ol {
+    margin-top: 14px;
+  }
+  .live .pas li {
+    padding: 0 0 7px 2em;
+    font-size: clamp(16px, 2.6vw, 22px);
+  }
+  .live .act.pas h3 {
+    font-size: clamp(19px, 3.6vw, 30px);
+  }
+  .live .act.pas .ici p {
+    margin-top: 3px;
   }
   .act .btn {
     margin-top: 16px;
@@ -902,11 +943,8 @@ footer p,
   #intro .acts {
     gap: 8px;
   }
-  #word {
-    width: min(62vw, 34vh);
-  }
   h1 {
-    font-size: 28px;
+    font-size: clamp(30px, 8.6vw, 40px);
   }
 }
 

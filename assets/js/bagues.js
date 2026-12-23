@@ -171,14 +171,14 @@ if (self.btlt3d)
         G.add(g);
         return g;
       };
-      /* 1. mise au point = contenu */
+      /* 1. mise au point = vidéos */
       const b1 = bague(
         tour(2.15, 1.34, 1.9, noir),
         grav(
           1.79,
           0.6,
           1.905,
-          echelle('CONTENU', ['∞', '10', '5', '3', '2', '1', '0,5'], ['ft', '30', '15', '10', '7', '5', '3']),
+          echelle('VIDÉOS', ['∞', '10', '5', '3', '2', '1', '0,5'], ['ft', '30', '15', '10', '7', '5', '3']),
         ),
         cran(2.47, 0.66, 1.92, 96),
       );
@@ -341,7 +341,15 @@ if (self.btlt3d)
       sx = 0,
       sy = 0;
     const k = 2 * Math.tan((13 * PI) / 180),
-      N = A.length;
+      /* chaque bloc de texte occupe une part du défilement ; les quatre étapes se partagent le troisième */
+      N = 7,
+      PL = [
+        [0, 1],
+        [1, 2],
+        [2, 6],
+        [6, 7],
+      ],
+      E = [...SH.querySelectorAll('.pas li')];
     const size = () => {
       W = PN.clientWidth;
       H = PN.clientHeight;
@@ -364,14 +372,24 @@ if (self.btlt3d)
       FL.style.clipPath = `circle(${jour * 175}% at ${tall ? 50 : 72.5}% ${tall ? 56 : 92}%)`;
       SH.classList.toggle('jour', u > 1.9);
       A.forEach((e, i) => {
-        const v =
-          (i ? sm(u, i + 0.04, i + 0.2) : 1) *
-          (i < N - 1 ? 1 - sm(u, i + (i === 1 ? 0.68 : 0.84), i + (i === 1 ? 0.8 : 0.97)) : 1);
+        const [a, z] = PL[i],
+          tot = i === 1 ? 0.16 : 0,
+          der = i === A.length - 1,
+          v = (i ? sm(u, a + 0.04, a + 0.2) : 1) * (der ? 1 : 1 - sm(u, z - 0.16 - tot, z - 0.03 - tot));
         e.style.opacity = v;
         e.style.visibility = v < 0.01 ? 'hidden' : 'visible';
-        e.style.transform = `translateY(${((i ? 1 - sm(u, i + 0.04, i + 0.24) : 0) - (i < N - 1 ? sm(u, i + 0.82, i + 1) : 0)) * 40}px)`;
+        e.style.transform = `translateY(${((i ? 1 - sm(u, a + 0.04, a + 0.24) : 0) - (der ? 0 : sm(u, z - 0.18, z))) * 40}px)`;
       });
+      const n = Math.max(0, Math.min(3, Math.floor(u - 1.97)));
+      E.forEach((e, i) => e.classList.toggle('ici', i === n));
     };
+    /* un clic sur une étape y mène directement */
+    E.forEach((e, i) => {
+      e.onclick = () => {
+        const h = SH.offsetHeight - H;
+        scrollTo({ top: SH.offsetTop - 64 + (h * (2.45 + i)) / (N - 0.3), behavior: 'smooth' });
+      };
+    });
     const rendre = (t, tall, jour) => {
       const { R, S, C, G, b1, b2, b3, MS, key, lu, PAS } = O,
         c1 = cr(u, 0.12, 0.72),
@@ -389,7 +407,8 @@ if (self.btlt3d)
       C.position.set(0, 0, d);
       C.lookAt(0, 0, 0);
       const uy = mix(tall ? 0.0 : mix(0.15, 0.42, et), 0, fin),
-        oy = tall ? H * mix(0.215, 0.2, fin) : 0;
+        /* sur un petit téléphone, le fût remonte pour laisser la place aux quatre étapes */
+        oy = tall ? H * mix(0.215, 0.2, fin) + Math.max(0, 590 - H) * 0.57 * et * (1 - fin) : 0;
       C.setViewOffset(W, H, tall ? 0 : -W * 0.225, oy, W, H);
       const w = Math.sin(t * 0.0005);
       G.rotation.set(
