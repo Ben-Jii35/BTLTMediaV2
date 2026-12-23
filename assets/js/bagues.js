@@ -362,7 +362,7 @@ if (self.btlt3d)
     const read = () => {
       const r = SH.getBoundingClientRect(),
         h = r.height - H;
-      tu = cl(64 - r.top, 0, h) * (N - 0.3);
+      tu = cl(-r.top, 0, h) * (N - 0.3);
     };
     const draw = (t) => {
       const tall = W < H * 1.05,
@@ -387,7 +387,7 @@ if (self.btlt3d)
     E.forEach((e, i) => {
       e.onclick = () => {
         const h = SH.offsetHeight - H;
-        scrollTo({ top: SH.offsetTop - 64 + (h * (2.45 + i)) / (N - 0.3), behavior: 'smooth' });
+        scrollTo({ top: SH.offsetTop + (h * (2.45 + i)) / (N - 0.3), behavior: 'smooth' });
       };
     });
     const rendre = (t, tall, jour) => {
@@ -400,15 +400,16 @@ if (self.btlt3d)
       b2.rotation.y = 2.52 * (1 - c2);
       b3.rotation.y = -PAS * (cr(u, 2.8, 3.14) + cr(u, 3.8, 4.14) + cr(u, 4.8, 5.14) - (1 - cr(u, 1.7, 2.2)) * 2.6);
       /* fût suspendu à droite sur ordinateur, en haut sur téléphone ; à la fin il se tourne vers nous */
-      const lar = tall ? Math.min(W * 0.8, H * 0.42) : Math.min(W * 0.36, H * 0.72),
-        lf = tall ? Math.min(W * 0.74, H * 0.42) : Math.min(W * 0.36, H * 0.72);
+      const HU = H - BARRE, // hauteur libre sous la barre
+        lar = tall ? Math.min(W * 0.8, HU * 0.42) : Math.min(W * 0.36, HU * 0.72),
+        lf = tall ? Math.min(W * 0.74, HU * 0.42) : Math.min(W * 0.36, HU * 0.72);
       const z = mix(1, tall ? 1.04 : 1.1, et * (1 - fin)),
         d = (4.1 * H) / ((mix(lar, lf, fin) / z) * k) / (z * z) + 2;
       C.position.set(0, 0, d);
       C.lookAt(0, 0, 0);
       const uy = mix(tall ? 0.0 : mix(0.15, 0.42, et), 0, fin),
         /* sur un petit téléphone, le fût remonte pour laisser la place aux quatre étapes */
-        oy = tall ? H * mix(0.215, 0.2, fin) + Math.max(0, 590 - H) * 0.57 * et * (1 - fin) : 0;
+        oy = (tall ? HU * mix(0.215, 0.2, fin) + Math.max(0, 590 - HU) * 0.57 * et * (1 - fin) : 0) - BARRE / 2;
       C.setViewOffset(W, H, tall ? 0 : -W * 0.225, oy, W, H);
       const w = Math.sin(t * 0.0005);
       G.rotation.set(

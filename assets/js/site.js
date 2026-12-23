@@ -1,10 +1,14 @@
 /* image de l'objectif, menu et lien actif */
 /* place libre entre le logo et le texte d'accueil, sur téléphone */
+const BARRE = 72; /* place prise en haut par la barre flottante, comme --barre dans site.css */
 const cadre = () => {
-  const H = stage.clientHeight,
+  const W = stage.clientWidth,
+    H = stage.clientHeight,
     y0 = word.offsetTop + word.offsetHeight,
     y1 = intro.offsetTop;
-  return { cy: (y0 + y1) / 2 - H / 2 - 8, cs: Math.min(stage.clientWidth * 0.68, (y1 - y0) * 0.78) };
+  return W < H * 0.95
+    ? { cy: (y0 + y1) / 2 - H / 2 - 8, cs: Math.min(W * 0.68, (y1 - y0) * 0.78) }
+    : { cy: BARRE / 2 + (H - BARRE) * 0.075, cs: Math.min((H - BARRE) * 0.66, W * 0.37) };
 };
 {
   const $ = (i) => document.getElementById(i);
@@ -18,9 +22,8 @@ const cadre = () => {
     const W = stage.clientWidth,
       H = stage.clientHeight,
       haut = W < H * 0.95,
-      { cy, cs } = cadre(),
-      d = haut ? cs : Math.min(H * 0.66, W * 0.37);
-    a.style.cssText = `width:${d * AW}px;left:${W * (haut ? 0.57 : 0.75) + d * AX}px;top:${H / 2 + (haut ? cy : H * 0.075) + d * AY}px`;
+      { cy, cs: d } = cadre();
+    a.style.cssText = `width:${d * AW}px;left:${W * (haut ? 0.57 : 0.75) + d * AX}px;top:${H / 2 + cy + d * AY}px`;
   };
   poser();
   new ResizeObserver(poser).observe(stage);
@@ -51,7 +54,6 @@ const cadre = () => {
     const B = $('burger'),
       M = $('menu'),
       set = (o) => {
-        if (o) M.style.height = innerHeight - h.getBoundingClientRect().bottom + 'px';
         M.classList.toggle('open', o);
         B.setAttribute('aria-expanded', o);
         document.body.style.overflow = o ? 'hidden' : '';
@@ -60,6 +62,10 @@ const cadre = () => {
     M.onclick = (e) => {
       if (e.target.closest('a')) set(false);
     };
+    /* un appui à côté du menu le referme */
+    addEventListener('pointerdown', (e) => {
+      if (!h.contains(e.target)) set(false);
+    });
     addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && M.classList.contains('open')) {
         set(false);

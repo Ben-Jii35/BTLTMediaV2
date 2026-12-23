@@ -307,7 +307,7 @@ if (self.THREE && !matchMedia('(prefers-reduced-motion:reduce)').matches)
     const read = () => {
       const r = $('accueil').getBoundingClientRect(),
         h = r.height - H;
-      tp = h <= 0 ? 0 : cl(64 - r.top, 0, h * 0.985);
+      tp = h <= 0 ? 0 : cl(-r.top, 0, h * 0.985);
     };
     const draw = (t) => {
       const tall = W < H * 0.95,
@@ -317,14 +317,14 @@ if (self.THREE && !matchMedia('(prefers-reduced-motion:reduce)').matches)
         k = 0.536;
       for (const q of parts) q.g.position.z = mix(q.z, q.e, o);
       /* cadrage */
-      const D0 = (4 * H) / ((tall ? cs : Math.min(H * 0.66, W * 0.37)) * k),
+      const D0 = (4 * H) / (cs * k),
         D1 = tall ? (11.6 * H) / (H * 0.74 * k) : Math.max((13.6 * H) / (W * 0.92 * k), 14.5),
         D2 = (4 * H) / (Math.min(W, H) * 0.86 * k) + 5;
       const D = mix(mix(D0, D1, o), D2, b),
         fz = f * f * (1.5 - 0.5 * f);
       C.position.z = mix(D, -6.2, fz);
       const dx = tall ? mix(W * 0.07, -W * 0.17, o) : mix(W * 0.25, 0, o),
-        dy = tall ? mix(cy, -H * 0.07, o) : mix(H * 0.075, -H * 0.12, o);
+        dy = mix(cy, BARRE / 2 - (H - BARRE) * (tall ? 0.07 : 0.12), o);
       C.setViewOffset(W, H, -dx * (1 - b), -dy * (1 - b), W, H);
       const idle = 1 - b,
         w = Math.sin(t * 0.0006);
@@ -366,7 +366,7 @@ if (self.THREE && !matchMedia('(prefers-reduced-motion:reduce)').matches)
       i.style.transform = `translateY(${-hi * 60}px)`;
       i.style.visibility = hi > 0.98 ? 'hidden' : '';
       const wd = $('word');
-      wd.style.transform = `translateY(${-sm(p, 0.02, 0.2) * 130}%)`;
+      wd.style.transform = `translateY(${-sm(p, 0.02, 0.2) * (wd.offsetTop + wd.offsetHeight + 10)}px)`;
       cap.forEach((c, n) => {
         const a = n ? 0.36 : 0.15,
           z = n ? 0.57 : 0.33,
