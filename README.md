@@ -22,7 +22,6 @@ La vidéo n'est téléchargée qu'au clic, elle ne ralentit donc pas l'arrivée 
 
 - `assets/video/presentation.mp4` : la vidéo, compressée pour le web.
 - `assets/video/presentation-telephone.mp4` : la version verticale, lue sur les téléphones tenus droits.
-- `assets/video/presentation.vtt` : les sous-titres.
 - `assets/img/video-affiche.webp` et `video-affiche-telephone.webp` : les images affichées avant la lecture.
 
 Compression utilisée, à partir du fichier d'origine :
@@ -32,9 +31,9 @@ ffmpeg -i original.mp4 -c:v libx264 -crf 27 -preset slow -pix_fmt yuv420p -c:a a
 ffmpeg -i original-vertical.mp4 -vf scale=810:-2 -c:v libx264 -crf 26 -preset slow -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart presentation-telephone.mp4
 ```
 
-Les sous-titres servent aux deux versions, qui doivent donc garder les mêmes repères de temps.
+Les paroles sont incrustées dans l'image, il n'y a donc pas de fichier de sous-titres. Les deux versions doivent garder les mêmes repères de temps : si le téléphone est tourné, la lecture reprend au même moment dans l'autre format.
 
-Dans `index.html`, augmenter aussi le numéro `?v=2` après les noms des fichiers, pour que les visiteurs ne gardent pas l'ancienne vidéo en mémoire. Si la durée change, corriger aussi « 1 min 55 » dans `index.html`.
+Dans `index.html`, augmenter aussi le numéro `?v=3` après les noms des fichiers, pour que les visiteurs ne gardent pas l'ancienne vidéo en mémoire. Si la durée change, corriger aussi « 50 s » dans `index.html`.
 
 ## Contact
 
