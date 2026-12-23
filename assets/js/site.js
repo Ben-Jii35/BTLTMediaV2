@@ -1,14 +1,14 @@
 /* image de l'objectif, menu et lien actif */
-/* place libre entre le logo et le texte d'accueil, sur téléphone */
 const BARRE = 72; /* place prise en haut par la barre flottante, comme --barre dans site.css */
+/* centre (cx, cy, depuis le milieu de l'écran) et diamètre de l'objectif ; sur téléphone, il occupe la place libre au-dessus du titre */
 const cadre = () => {
   const W = stage.clientWidth,
     H = stage.clientHeight,
-    y0 = word.offsetTop + word.offsetHeight,
+    y0 = BARRE + 10,
     y1 = intro.offsetTop;
   return W < H * 0.95
-    ? { cy: (y0 + y1) / 2 - H / 2 - 8, cs: Math.min(W * 0.68, (y1 - y0) * 0.78) }
-    : { cy: BARRE / 2 + (H - BARRE) * 0.075, cs: Math.min((H - BARRE) * 0.66, W * 0.37) };
+    ? { cx: W * 0.07, cy: (y0 + y1) / 2 - H / 2 - 8, cs: Math.min(W * 0.76, (y1 - y0) * 0.8) }
+    : { cx: W * 0.28, cy: BARRE / 2 + (H - BARRE) * 0.03, cs: Math.min((H - BARRE) * 0.66, W * 0.37) };
 };
 {
   const $ = (i) => document.getElementById(i);
@@ -21,9 +21,8 @@ const cadre = () => {
     if (!a) return;
     const W = stage.clientWidth,
       H = stage.clientHeight,
-      haut = W < H * 0.95,
-      { cy, cs: d } = cadre();
-    a.style.cssText = `width:${d * AW}px;left:${W * (haut ? 0.57 : 0.75) + d * AX}px;top:${H / 2 + cy + d * AY}px`;
+      { cx, cy, cs: d } = cadre();
+    a.style.cssText = `width:${d * AW}px;left:${W / 2 + cx + d * AX}px;top:${H / 2 + cy + d * AY}px`;
   };
   poser();
   new ResizeObserver(poser).observe(stage);

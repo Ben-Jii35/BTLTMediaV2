@@ -285,6 +285,7 @@ if (self.THREE && !matchMedia('(prefers-reduced-motion:reduce)').matches)
       mix = (a, b, t) => a + (b - a) * t;
     let W = 1,
       H = 1,
+      cx = 0,
       cy = 0,
       cs = 200,
       p = 0,
@@ -302,7 +303,7 @@ if (self.THREE && !matchMedia('(prefers-reduced-motion:reduce)').matches)
       R.setSize(W, H, false);
       C.aspect = W / H;
       first = true;
-      ({ cy, cs } = cadre());
+      ({ cx, cy, cs } = cadre());
     };
     const read = () => {
       const r = $('accueil').getBoundingClientRect(),
@@ -323,7 +324,7 @@ if (self.THREE && !matchMedia('(prefers-reduced-motion:reduce)').matches)
       const D = mix(mix(D0, D1, o), D2, b),
         fz = f * f * (1.5 - 0.5 * f);
       C.position.z = mix(D, -6.2, fz);
-      const dx = tall ? mix(W * 0.07, -W * 0.17, o) : mix(W * 0.25, 0, o),
+      const dx = mix(cx, tall ? -W * 0.17 : 0, o),
         dy = mix(cy, BARRE / 2 - (H - BARRE) * (tall ? 0.07 : 0.12), o);
       C.setViewOffset(W, H, -dx * (1 - b), -dy * (1 - b), W, H);
       const idle = 1 - b,
@@ -365,8 +366,6 @@ if (self.THREE && !matchMedia('(prefers-reduced-motion:reduce)').matches)
       i.style.opacity = 1 - hi;
       i.style.transform = `translateY(${-hi * 60}px)`;
       i.style.visibility = hi > 0.98 ? 'hidden' : '';
-      const wd = $('word');
-      wd.style.transform = `translateY(${-sm(p, 0.02, 0.2) * (wd.offsetTop + wd.offsetHeight + 10)}px)`;
       cap.forEach((c, n) => {
         const a = n ? 0.36 : 0.15,
           z = n ? 0.57 : 0.33,
